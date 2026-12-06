@@ -3,9 +3,15 @@
 require("common.php");
 if (!isset($_SESSION['email'])) {
     header('location: index.php');
+    exit;
 }
-$user_id = $_SESSION['user_id'];
-$item_ids_string = $_GET['itemsid'];
+$user_id = (int) $_SESSION['user_id'];
+$item_ids = array_filter(array_map('intval', explode(',', isset($_GET['itemsid']) ? $_GET['itemsid'] : '')));
+if (empty($item_ids)) {
+    header('location: cart.php');
+    exit;
+}
+$item_ids_string = implode(',', $item_ids);
 
 //We will change the status of the items purchased by the user to 'Confirmed'
 $query = "UPDATE user_item SET status=2 WHERE user_id=" . $user_id . " AND item_id IN (" . $item_ids_string . ") and status= 1 ";
